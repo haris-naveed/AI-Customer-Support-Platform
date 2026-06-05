@@ -74,7 +74,13 @@ pending:
 
 data.filter(
 
-c=>c.status==="pending"
+c=>
+
+c.status==="pending"
+
+||
+
+c.status==="waiting_customer"
 
 ).length,
 

@@ -3,7 +3,8 @@
 import {
 
 doc,
-updateDoc
+updateDoc,
+serverTimestamp
 
 }
 
@@ -17,34 +18,61 @@ db
 
 from "@/lib/firebase";
 
+import {
+
+CONVERSATION_STATUS
+
+}
+
+from "@/constants/conversationStatus";
+
+interface Props{
+
+conversationId:string
+
+aiEnabled:boolean
+
+mode:string
+
+status:string
+
+}
+
 export default function ConversationControls({
 
 conversationId,
+
 aiEnabled,
+
 mode,
+
 status
 
-}:any){
+}:Props){
+
+const conversationRef=
+
+doc(
+db,
+"conversations",
+conversationId
+)
 
 const toggleAI=async()=>{
 
 await updateDoc(
 
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-),
+conversationRef,
 
 {
 
 aiEnabled:
 
-!aiEnabled
+!aiEnabled,
+
+updatedAt:
+
+serverTimestamp()
 
 }
 
@@ -52,19 +80,11 @@ aiEnabled:
 
 }
 
-const takeover=async()=>{
+const toggleTakeover=async()=>{
 
 await updateDoc(
 
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-),
+conversationRef,
 
 {
 
@@ -78,7 +98,47 @@ mode==="ai"
 
 :
 
-"ai"
+"ai",
+
+handledBy:
+
+mode==="ai"
+
+?
+
+"human"
+
+:
+
+"ai",
+
+updatedAt:
+
+serverTimestamp()
+
+}
+
+)
+
+}
+
+const changeStatus=async(
+
+value:string
+
+)=>{
+
+await updateDoc(
+
+conversationRef,
+
+{
+
+status:value,
+
+updatedAt:
+
+serverTimestamp()
 
 }
 
@@ -88,7 +148,21 @@ mode==="ai"
 
 return(
 
-<div className="border-b border-zinc-800 p-4 flex gap-3">
+<div className="
+
+flex
+
+gap-3
+
+p-4
+
+border-b
+
+border-zinc-800
+
+items-center
+
+">
 
 <button
 
@@ -126,7 +200,7 @@ aiEnabled
 
 <button
 
-onClick={takeover}
+onClick={toggleTakeover}
 
 className="
 
@@ -162,29 +236,15 @@ mode==="ai"
 
 value={status}
 
-onChange={async(e)=>{
+onChange={(e)=>
 
-await updateDoc(
+changeStatus(
 
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-),
-
-{
-
-status:e.target.value
-
-}
+e.target.value
 
 )
 
-}}
+}
 
 className="
 
@@ -192,29 +252,37 @@ bg-zinc-900
 
 rounded-lg
 
-px-3
+px-4
+
+py-2
 
 "
 
 >
 
-<option>
+{
 
-active
+CONVERSATION_STATUS.map(
+
+(item)=>(
+
+<option
+
+key={item.value}
+
+value={item.value}
+
+>
+
+{item.label}
 
 </option>
 
-<option>
+)
 
-pending
+)
 
-</option>
-
-<option>
-
-closed
-
-</option>
+}
 
 </select>
 

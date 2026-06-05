@@ -184,11 +184,73 @@ conv.unreadCount>0 && (
 
 </div>
 
+<div className="flex justify-between items-center mt-1">
+
 <p className="text-zinc-400 text-sm">
 
 {conv.lastMessage}
 
 </p>
+
+<span
+
+className={`
+
+text-xs
+
+px-2
+
+py-1
+
+rounded-full
+
+${
+
+conv.status==="active"
+
+?
+
+"bg-green-500/20 text-green-400"
+
+:
+
+conv.status==="resolved"
+
+?
+
+"bg-blue-500/20 text-blue-400"
+
+:
+
+conv.status==="closed"
+
+?
+
+"bg-red-500/20 text-red-400"
+
+:
+
+conv.status==="waiting_customer"
+
+?
+
+"bg-yellow-500/20 text-yellow-400"
+
+:
+
+"bg-zinc-700"
+
+}
+
+`}
+
+>
+
+{conv.status}
+
+</span>
+
+</div>
 
 </div>
 

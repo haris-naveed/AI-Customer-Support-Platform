@@ -14,6 +14,17 @@ serverTimestamp
 from "firebase/firestore";
 import {
 
+doc,
+
+updateDoc,
+
+
+
+}
+
+from "firebase/firestore";
+import {
+
 runAutoReply
 
 }
@@ -208,11 +219,21 @@ setText("")
 
 }
 
-const fakeCustomer=async()=>{
+const fakeCustomer = async () => {
 
-const text=
+const customerText =
 
-"Customer needs help"
+"Customer needs help";
+
+try{
+
+/*
+
+STEP A
+
+Create customer message
+
+*/
 
 await addDoc(
 
@@ -230,9 +251,17 @@ conversationId,
 
 {
 
-text,
+text:
 
-sender:"customer",
+customerText,
+
+sender:
+
+"customer",
+
+source:
+
+"human",
 
 timestamp:
 
@@ -242,20 +271,79 @@ serverTimestamp()
 
 )
 
-// await runAutoReply(
+/*
 
-// conversationId,
+STEP B
 
-// text
+Update conversation metadata
 
-// )
+*/
+
+await updateDoc(
+
+doc(
+
+db,
+
+"conversations",
+
+conversationId
+
+),
+
+{
+
+lastMessage:
+
+customerText,
+
+lastSender:
+
+"customer",
+
+status:
+
+"active",
+
+updatedAt:
+
+serverTimestamp(),
+
+unreadCount:
+
+conversation?.unreadCount
+
+?
+
+conversation.unreadCount+1
+
+:
+
+1
+
+}
+
+)
+
+/*
+
+STEP C
+
+(Optional)
+
+Trigger AI reply
+
+*/
+
 const reply=
 
 await runAutoReply(
 
-text
+customerText
 
 )
+
+if(reply){
 
 await addDoc(
 
@@ -273,11 +361,17 @@ conversationId,
 
 {
 
-sender:"admin",
+text:
 
-text:reply,
+reply,
 
-source:"ai",
+sender:
+
+"admin",
+
+source:
+
+"ai",
 
 timestamp:
 
@@ -286,6 +380,17 @@ serverTimestamp()
 }
 
 )
+
+}
+
+}
+
+catch(err){
+
+console.log(err)
+
+}
+
 }
 
 return(
@@ -303,8 +408,6 @@ conversationId={conversationId}
 aiEnabled={conversation?.aiEnabled ?? true}
 
 mode={conversation?.mode ?? "ai"}
-
-assignedTo={conversation?.assignedTo}
 
 status={conversation?.status ?? "active"}
 
