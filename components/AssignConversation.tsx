@@ -12,21 +12,13 @@ from "firebase/firestore";
 
 import {
 
-auth,
+db,
 
-db
+auth
 
 }
 
 from "@/lib/firebase";
-
-interface Props{
-
-conversationId:string
-
-assignedTo?:string
-
-}
 
 export default function AssignConversation({
 
@@ -34,9 +26,11 @@ conversationId,
 
 assignedTo
 
-}:Props){
+}:any){
 
 const assign=async()=>{
+
+if(!conversationId)return;
 
 const user=
 
@@ -72,9 +66,9 @@ return(
 
 <button
 
-className="border px-3 py-2"
-
 onClick={assign}
+
+className="px-4 py-2 rounded-lg bg-zinc-800"
 
 >
 

@@ -3,27 +3,22 @@
 import {
 
 collection,
-
 query,
-
 orderBy,
-
 onSnapshot,
-
 addDoc,
-
-serverTimestamp,
-
-updateDoc,
-
-doc,
-
-getDoc
+serverTimestamp
 
 }
 
 from "firebase/firestore";
+import {
 
+runAutoReply
+
+}
+
+from "@/lib/aiAutoReply"
 import {
 
 db
@@ -35,7 +30,6 @@ from "@/lib/firebase";
 import {
 
 useEffect,
-
 useState
 
 }
@@ -43,13 +37,7 @@ useState
 from "react";
 
 import ConversationControls from "./ConversationControls";
-import {
 
-processAIReply
-
-}
-
-from "@/lib/ai/processAIReply";
 export default function ChatWindow({
 
 conversationId
@@ -88,61 +76,11 @@ useEffect(()=>{
 
 if(!conversationId)return;
 
-const load=async()=>{
+const unsub=
 
-const snap=
+onSnapshot(
 
-await getDoc(
-
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-)
-
-)
-
-setConversation(
-
-snap.data()
-
-)
-
-}
-
-load()
-
-updateDoc(
-
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-),
-
-{
-
-unreadCount:0
-
-}
-
-)
-
-},[conversationId])
-
-useEffect(()=>{
-
-if(!conversationId)return;
-
-const q=query(
+query(
 
 collection(
 
@@ -162,13 +100,7 @@ orderBy(
 
 )
 
-)
-
-const unsub=
-
-onSnapshot(
-
-q,
+),
 
 (snapshot)=>{
 
@@ -196,19 +128,53 @@ return ()=>unsub()
 
 },[conversationId])
 
+useEffect(()=>{
+
+const unsub=
+
+onSnapshot(
+
+collection(
+
+db,
+
+"conversations"
+
+),
+
+(snapshot)=>{
+
+const found=
+
+snapshot.docs.find(
+
+d=>d.id===conversationId
+
+)
+
+if(found){
+
+setConversation({
+
+id:found.id,
+
+...found.data()
+
+})
+
+}
+
+}
+
+)
+
+return ()=>unsub()
+
+},[conversationId])
+
 const send=async()=>{
 
 if(!text)return;
-
-const message=text;
-
-setText("");
-
-/*
-
-SAVE ADMIN MESSAGE
-
-*/
 
 await addDoc(
 
@@ -226,11 +192,9 @@ conversationId,
 
 {
 
-text:message,
+text,
 
 sender:"admin",
-
-source:"human",
 
 timestamp:
 
@@ -240,46 +204,13 @@ serverTimestamp()
 
 )
 
-/*
-
-UPDATE CONVERSATION
-
-*/
-
-await updateDoc(
-
-doc(
-
-db,
-
-"conversations",
-
-conversationId
-
-),
-
-{
-
-lastMessage:
-
-message,
-
-lastSender:
-
-"admin",
-
-updatedAt:
-
-serverTimestamp()
+setText("")
 
 }
 
-)
+const fakeCustomer=async()=>{
 
-}
-const fakeCustomerMessage=async()=>{
-
-const message=
+const text=
 
 "Customer needs help"
 
@@ -299,11 +230,9 @@ conversationId,
 
 {
 
-text:message,
+text,
 
 sender:"customer",
-
-source:"human",
 
 timestamp:
 
@@ -313,60 +242,55 @@ serverTimestamp()
 
 )
 
-await updateDoc(
+// await runAutoReply(
 
-doc(
+// conversationId,
+
+// text
+
+// )
+const reply=
+
+await runAutoReply(
+
+text
+
+)
+
+await addDoc(
+
+collection(
 
 db,
 
 "conversations",
 
-conversationId
+conversationId,
+
+"messages"
 
 ),
 
 {
 
-lastMessage:
+sender:"admin",
 
-message,
+text:reply,
 
-lastSender:
+source:"ai",
 
-"customer",
+timestamp:
 
-updatedAt:
-
-serverTimestamp(),
-
-unreadCount:
-
-conversation?.unreadCount
-
-?
-
-conversation.unreadCount+1
-
-:
-
-1
+serverTimestamp()
 
 }
 
 )
-
-await processAIReply(
-
-conversationId,
-
-message
-
-)
-
 }
+
 return(
 
-<div className="flex flex-col flex-1">
+<div className="flex flex-col flex-1 bg-zinc-950">
 
 {
 
@@ -376,13 +300,13 @@ conversation && (
 
 conversationId={conversationId}
 
-aiEnabled={conversation.aiEnabled}
+aiEnabled={conversation?.aiEnabled ?? true}
 
-mode={conversation.mode}
+mode={conversation?.mode ?? "ai"}
 
-assignedTo={conversation.assignedTo}
+assignedTo={conversation?.assignedTo}
 
-status={conversation.status}
+status={conversation?.status ?? "active"}
 
 />
 
@@ -390,7 +314,7 @@ status={conversation.status}
 
 }
 
-<div className="flex-1 overflow-auto p-4">
+<div className="flex-1 overflow-auto p-6 space-y-4">
 
 {
 
@@ -398,19 +322,13 @@ messages.map(
 
 (msg)=>(
 
-<div key={msg.id}>
+<MessageBubble
 
-<strong>
+key={msg.id}
 
-{msg.sender}
+message={msg}
 
-</strong>
-
-:
-
-{msg.text}
-
-</div>
+/>
 
 )
 
@@ -420,7 +338,9 @@ messages.map(
 
 </div>
 
-{/* <div className="border-t p-4">
+<div className="border-t border-zinc-800 p-5">
+
+<div className="flex gap-3">
 
 <input
 
@@ -436,7 +356,23 @@ e.target.value
 
 }
 
-className="border p-2 w-full"
+placeholder="Type message..."
+
+className="
+
+flex-1
+
+bg-zinc-900
+
+rounded-xl
+
+px-4
+
+py-3
+
+outline-none
+
+"
 
 />
 
@@ -444,38 +380,15 @@ className="border p-2 w-full"
 
 onClick={send}
 
->
+className="
 
-Send
+bg-indigo-600
 
-</button>
+px-5
 
-</div> */}
-<div className="border-t p-4">
+rounded-xl
 
-<input
-
-value={text}
-
-onChange={(e)=>
-
-setText(
-
-e.target.value
-
-)
-
-}
-
-className="border p-2 w-full"
-
-/>
-
-<div className="flex gap-2 mt-2">
-
-<button
-
-onClick={send}
+"
 
 >
 
@@ -485,7 +398,17 @@ Send
 
 <button
 
-onClick={fakeCustomerMessage}
+onClick={fakeCustomer}
+
+className="
+
+bg-zinc-800
+
+px-5
+
+rounded-xl
+
+"
 
 >
 
@@ -496,6 +419,119 @@ Fake Customer
 </div>
 
 </div>
+
+</div>
+
+)
+
+}
+
+function MessageBubble({
+
+message
+
+}:any){
+
+const isAdmin=
+
+message.sender==="admin"
+
+return(
+
+<div
+
+className={`
+
+flex
+
+${
+
+isAdmin
+
+?
+
+"justify-end"
+
+:
+
+"justify-start"
+
+}
+
+`}
+
+>
+
+<div
+
+className={`
+
+max-w-[70%]
+
+rounded-2xl
+
+px-4
+
+py-3
+
+${
+
+isAdmin
+
+?
+
+"bg-indigo-600"
+
+:
+
+"bg-zinc-800"
+
+}
+
+`}
+
+>
+
+{/* <div className="text-xs opacity-70 mb-1">
+
+{message.sender}
+
+</div> */}
+<div className="text-xs opacity-70 flex gap-2">
+
+<span>
+
+{message.sender}
+
+</span>
+
+{
+
+message.source==="ai"
+
+&&
+
+(
+
+<span className="text-indigo-400">
+
+AI
+
+</span>
+
+)
+
+}
+
+</div>
+<div>
+
+{message.text}
+
+</div>
+
+</div>
+
 </div>
 
 )

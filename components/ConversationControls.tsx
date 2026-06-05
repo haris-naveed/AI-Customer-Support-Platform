@@ -3,7 +3,6 @@
 import {
 
 doc,
-
 updateDoc
 
 }
@@ -18,39 +17,14 @@ db
 
 from "@/lib/firebase";
 
-import AssignConversation
-from "./AssignConversation";
-
-import ConversationStatus
-from "./ConversationStatus";
-
-interface Props{
-
-conversationId:string
-
-aiEnabled:boolean
-
-mode:string
-
-assignedTo?:string
-
-status:string
-
-}
-
 export default function ConversationControls({
 
 conversationId,
-
 aiEnabled,
-
 mode,
-
-assignedTo,
-
 status
 
-}:Props){
+}:any){
 
 const toggleAI=async()=>{
 
@@ -78,7 +52,7 @@ aiEnabled:
 
 }
 
-const toggleTakeover=async()=>{
+const takeover=async()=>{
 
 await updateDoc(
 
@@ -104,18 +78,6 @@ mode==="ai"
 
 :
 
-"ai",
-
-handledBy:
-
-mode==="ai"
-
-?
-
-"human"
-
-:
-
 "ai"
 
 }
@@ -126,15 +88,23 @@ mode==="ai"
 
 return(
 
-<div className="flex gap-2 p-4 border-b flex-wrap items-center">
-
-{/* AI Toggle */}
+<div className="border-b border-zinc-800 p-4 flex gap-3">
 
 <button
 
 onClick={toggleAI}
 
-className="border px-3 py-2"
+className="
+
+px-4
+
+py-2
+
+rounded-lg
+
+bg-zinc-800
+
+"
 
 >
 
@@ -154,13 +124,21 @@ aiEnabled
 
 </button>
 
-{/* Takeover */}
-
 <button
 
-onClick={toggleTakeover}
+onClick={takeover}
 
-className="border px-3 py-2"
+className="
+
+px-4
+
+py-2
+
+rounded-lg
+
+bg-zinc-800
+
+"
 
 >
 
@@ -180,25 +158,65 @@ mode==="ai"
 
 </button>
 
-{/* Assignment */}
+<select
 
-<AssignConversation
+value={status}
 
-conversationId={conversationId}
+onChange={async(e)=>{
 
-assignedTo={assignedTo}
+await updateDoc(
 
-/>
+doc(
 
-{/* Status */}
+db,
 
-<ConversationStatus
+"conversations",
 
-conversationId={conversationId}
+conversationId
 
-status={status}
+),
 
-/>
+{
+
+status:e.target.value
+
+}
+
+)
+
+}}
+
+className="
+
+bg-zinc-900
+
+rounded-lg
+
+px-3
+
+"
+
+>
+
+<option>
+
+active
+
+</option>
+
+<option>
+
+pending
+
+</option>
+
+<option>
+
+closed
+
+</option>
+
+</select>
 
 </div>
 

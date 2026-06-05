@@ -30,13 +30,7 @@ from "react";
 
 export default function DashboardStats(){
 
-const [
-
-stats,
-
-setStats
-
-]=useState({
+const [stats,setStats]=useState({
 
 active:0,
 
@@ -54,13 +48,7 @@ const unsub=
 
 onSnapshot(
 
-collection(
-
-db,
-
-"conversations"
-
-),
+collection(db,"conversations"),
 
 (snapshot)=>{
 
@@ -68,7 +56,7 @@ const data=
 
 snapshot.docs.map(
 
-doc=>doc.data()
+d=>d.data()
 
 )
 
@@ -118,39 +106,15 @@ return ()=>unsub()
 
 return(
 
-<div className="grid grid-cols-4 gap-4 p-4 border-b">
+<div className="grid grid-cols-4 gap-5 p-6">
 
-<Card
+<Card title="Active" value={stats.active}/>
 
-title="Active"
+<Card title="Pending" value={stats.pending}/>
 
-value={stats.active}
+<Card title="AI" value={stats.ai}/>
 
-/>
-
-<Card
-
-title="Pending"
-
-value={stats.pending}
-
-/>
-
-<Card
-
-title="AI"
-
-value={stats.ai}
-
-/>
-
-<Card
-
-title="Human"
-
-value={stats.human}
-
-/>
+<Card title="Human" value={stats.human}/>
 
 </div>
 
@@ -168,19 +132,19 @@ value
 
 return(
 
-<div className="border p-4">
+<div className="bg-zinc-900 rounded-xl p-5 border border-zinc-800">
 
-<div>
+<p className="text-zinc-400">
 
 {title}
 
-</div>
+</p>
 
-<div className="text-2xl">
+<h1 className="text-3xl font-bold mt-2">
 
 {value}
 
-</div>
+</h1>
 
 </div>
 

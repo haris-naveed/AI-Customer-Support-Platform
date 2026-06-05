@@ -26,8 +26,6 @@ import {
 
 useEffect,
 
-useMemo,
-
 useState
 
 }
@@ -44,27 +42,11 @@ setSelected
 
 const [
 
-search,
+list,
 
-setSearch
+setList
 
-]=useState("");
-
-const [
-
-filter,
-
-setFilter
-
-]=useState("all");
-
-const [
-
-conversations,
-
-setConversations
-
-]=useState<any[]>([]);
+]=useState<any[]>([])
 
 useEffect(()=>{
 
@@ -96,15 +78,15 @@ q,
 
 (snapshot)=>{
 
-setConversations(
+setList(
 
 snapshot.docs.map(
 
-doc=>({
+d=>({
 
-id:doc.id,
+id:d.id,
 
-...doc.data()
+...d.data()
 
 })
 
@@ -120,127 +102,27 @@ return ()=>unsub()
 
 },[])
 
-const filtered=
-
-useMemo(()=>{
-
-return conversations.filter(
-
-(conv)=>{
-
-const searchMatch=
-
-conv.customerName
-
-.toLowerCase()
-
-.includes(
-
-search.toLowerCase()
-
-)
-
-const filterMatch=
-
-filter==="all"
-
-||
-
-conv.status===filter
-
-return searchMatch && filterMatch
-
-}
-
-)
-
-},[
-
-search,
-
-filter,
-
-conversations
-
-])
-
 return(
 
-<div className="w-80 border-r flex flex-col">
+<div className="w-[320px] border-r border-zinc-800 bg-zinc-950 flex flex-col">
 
-<div className="p-3 border-b">
+<div className="p-4">
 
 <input
 
-className="border p-2 w-full"
+placeholder="Search conversations"
 
-placeholder="Search"
-
-value={search}
-
-onChange={(e)=>
-
-setSearch(
-
-e.target.value
-
-)
-
-}
+className="w-full bg-zinc-900 rounded-lg p-3"
 
 />
 
-<select
-
-className="border w-full mt-2"
-
-value={filter}
-
-onChange={(e)=>
-
-setFilter(
-
-e.target.value
-
-)
-
-}
-
->
-
-<option value="all">
-
-All
-
-</option>
-
-<option value="active">
-
-Active
-
-</option>
-
-<option value="pending">
-
-Pending
-
-</option>
-
-<option value="closed">
-
-Closed
-
-</option>
-
-</select>
-
 </div>
 
-<div className="flex-1 overflow-auto">
+<div className="overflow-auto">
 
 {
 
-filtered.map(
+list.map(
 
 (conv)=>(
 
@@ -248,25 +130,49 @@ filtered.map(
 
 key={conv.id}
 
-className="p-4 border-b cursor-pointer"
-
 onClick={()=>setSelected(conv.id)}
+
+className={`
+
+p-4
+
+cursor-pointer
+
+border-b
+
+border-zinc-900
+
+${
+
+selected===conv.id
+
+?
+
+"bg-zinc-900"
+
+:
+
+""
+
+}
+
+`}
 
 >
 
 <div className="flex justify-between">
 
-<div>
+<h2>
 
 {conv.customerName}
 
-</div>
+</h2>
 
 {
 
 conv.unreadCount>0 && (
 
-<div className="border px-2 rounded">
+<div className="bg-indigo-600 rounded-full px-2">
 
 {conv.unreadCount}
 
@@ -278,17 +184,11 @@ conv.unreadCount>0 && (
 
 </div>
 
-<div>
+<p className="text-zinc-400 text-sm">
 
 {conv.lastMessage}
 
-</div>
-
-<div>
-
-{conv.status}
-
-</div>
+</p>
 
 </div>
 

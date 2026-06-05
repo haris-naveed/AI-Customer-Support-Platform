@@ -5,27 +5,17 @@ import {
 useEffect,
 useState
 
-} from "react";
+}
+
+from "react";
 
 import {
 
-collection,
-
-query,
-
-orderBy,
-
-limit,
-
-onSnapshot,
-
 addDoc,
-
+collection,
+doc,
 serverTimestamp,
-
-updateDoc,
-
-doc
+updateDoc
 
 }
 
@@ -59,147 +49,43 @@ setSuggestion
 
 ]=useState("");
 
-const [
-
-loading,
-
-setLoading
-
-]=useState(false);
-
 useEffect(()=>{
-
-if(!conversationId)return;
-
-const q=query(
-
-collection(
-
-db,
-
-"conversations",
-
-conversationId,
-
-"suggestions"
-
-),
-
-orderBy(
-
-"createdAt",
-
-"desc"
-
-),
-
-limit(1)
-
-)
-
-const unsub=
-
-onSnapshot(
-
-q,
-
-(snapshot)=>{
-
-if(
-
-snapshot.docs.length
-
-){
 
 setSuggestion(
 
-snapshot.docs[0]
-
-.data().text
+"Ask customer for more details regarding the issue."
 
 )
-
-}
-
-}
-
-)
-
-return ()=>unsub()
 
 },[conversationId])
 
-const generateSuggestion=async()=>{
+const regenerate=async()=>{
 
-setLoading(true)
+setSuggestion(
 
-const res=
-
-await fetch(
-
-"/api/ai/reply",
-
-{
-
-method:"POST",
-
-headers:{
-
-"Content-Type":
-
-"application/json"
-
-},
-
-body:
-
-JSON.stringify({
-
-message:suggestion
-
-})
-
-}
+"Could you provide additional information so I can assist you better?"
 
 )
 
-const data=
-
-await res.json()
-
-await addDoc(
-
-collection(
-
-db,
-
-"conversations",
-
-conversationId,
-
-"suggestions"
-
-),
-
-{
-
-text:data.reply,
-
-createdAt:
-
-serverTimestamp()
-
 }
 
-)
+const sendSuggestion=async()=>{
 
-setLoading(false)
+if(
 
-}
+!conversationId ||
 
-const sendReply=async()=>{
+!suggestion.trim()
 
-if(!suggestion)return;
+)return;
+
+try{
+
+/*
+
+ADD MESSAGE
+
+*/
 
 await addDoc(
 
@@ -217,11 +103,17 @@ conversationId,
 
 {
 
-text:suggestion,
+text:
 
-sender:"admin",
+suggestion,
 
-source:"ai",
+sender:
+
+"admin",
+
+source:
+
+"ai_suggestion",
 
 timestamp:
 
@@ -230,6 +122,12 @@ serverTimestamp()
 }
 
 )
+
+/*
+
+UPDATE CONVERSATION
+
+*/
 
 await updateDoc(
 
@@ -245,7 +143,13 @@ conversationId
 
 {
 
-lastMessage:suggestion,
+lastMessage:
+
+suggestion,
+
+lastSender:
+
+"admin",
 
 updatedAt:
 
@@ -255,21 +159,35 @@ serverTimestamp()
 
 )
 
+/*
+
+CLEAR INPUT
+
+*/
+
+setSuggestion("")
+
+}
+
+catch(err){
+
+console.log(err)
+
+}
+
 }
 
 return(
 
-<div className="w-96 border-l p-4">
+<div className="w-[340px] border-l border-zinc-800 bg-zinc-950 p-5 flex flex-col">
 
-<h2>
+<h2 className="font-semibold text-lg mb-4">
 
 AI Suggestions
 
 </h2>
 
 <textarea
-
-className="border w-full h-48 p-2"
 
 value={suggestion}
 
@@ -283,37 +201,67 @@ e.target.value
 
 }
 
+className="
+
+flex-1
+
+bg-zinc-900
+
+rounded-xl
+
+p-4
+
+resize-none
+
+outline-none
+
+border
+
+border-zinc-800
+
+"
+
 />
 
-<div className="flex gap-2 mt-2">
+<div className="flex gap-3 mt-4">
 
 <button
 
-onClick={generateSuggestion}
+onClick={regenerate}
 
-className="border px-3 py-2"
+className="
+
+px-4
+
+py-2
+
+rounded-lg
+
+bg-zinc-800
+
+"
 
 >
 
-{
-
-loading ?
-
-"Generating..."
-
-:
-
-"Regenerate"
-
-}
+Regenerate
 
 </button>
 
 <button
 
-onClick={sendReply}
+onClick={sendSuggestion}
 
-className="border px-3 py-2"
+className="
+
+px-4
+
+py-2
+
+rounded-lg
+
+bg-indigo-600
+
+"
 
 >
 
